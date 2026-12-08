@@ -1,0 +1,16 @@
+**
+!requirements.txt
+!agent/
+!agent/**
+!scheduler/
+!scheduler/**
+!data_warehouse/
+!data_warehouse/**
+!docker/
+!docker/cubejs/
+!docker/cubejs/package*.json
+!docker/cubejs/cube.js
+!docker/cubejs/schema/
+!docker/cubejs/schema/**
+**/__pycache__/
+**/*.pyc

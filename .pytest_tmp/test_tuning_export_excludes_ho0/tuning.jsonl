@@ -1,0 +1,1 @@
+{"messages": [{"role": "user", "content": "Question for tuning"}, {"role": "assistant", "content": "{\"status\": \"COMPLETE\", \"clarification_needed\": \"\", \"query\": {\"measures\": [\"Variance.actualPremium\"], \"order\": [{\"member\": \"Variance.actualPremium\", \"direction\": \"desc\"}]}}"}]}

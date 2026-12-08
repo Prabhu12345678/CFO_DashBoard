@@ -1,0 +1,42 @@
+# Core dependencies
+psycopg2-binary==2.9.9
+psycopg2-pool==1.1
+python-dotenv==1.0.1
+pyyaml==6.0.1
+requests==2.31.0
+numpy==1.26.2
+pandas==2.1.4
+
+# Scheduler
+apscheduler==3.10.4
+
+# Data generation
+faker==24.11.0
+
+# API / Agent
+fastapi==0.109.0
+uvicorn==0.27.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+httpx==0.26.0
+redis>=5.0.0
+strawberry-graphql>=0.220.0
+lark>=1.1.9
+pyparsing>=3.1.0
+antlr4-python3-runtime>=4.13.0
+
+# AI / LLM
+anthropic==0.20.0
+langchain==0.1.0
+langchain-anthropic==0.1.0
+langgraph==0.0.20
+
+# Utilities
+python-dateutil==2.8.2
+tqdm==4.66.1
+
+# Development
+pytest==7.4.4
+pytest-asyncio==0.23.3
+black==23.12.1
+ruff==0.1.14

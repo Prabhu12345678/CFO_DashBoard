@@ -1,0 +1,417 @@
+[
+  {
+    "id": "top_premium_customers_country",
+    "question": "Who are te top 2 premium paying customers in Germany",
+    "reference": {
+      "measures": ["Variance.actualPremium"],
+      "dimensions": ["Customer.customerName", "Customer.customerCode"],
+      "filters": [{"member": "Country.countryName", "operator": "equals", "values": ["Germany"]}],
+      "order": {"Variance.actualPremium": "desc", "Customer.customerCode": "asc"},
+      "limit": 2
+    }
+  },
+  {
+    "id": "past_tense_customer_ranking",
+    "question": "Who were the top 2 premium paying customers in Germany",
+    "reference": {
+      "measures": ["Variance.actualPremium"],
+      "dimensions": ["Customer.customerName", "Customer.customerCode"],
+      "filters": [{"member": "Country.countryName", "operator": "equals", "values": ["Germany"]}],
+      "order": {"Variance.actualPremium": "desc", "Customer.customerCode": "asc"},
+      "limit": 2
+    }
+  },
+  {
+    "id": "customer_ranking_reordered",
+    "question": "Which two clients in Germany paid the most in premiums?",
+    "reference": {
+      "measures": ["Variance.actualPremium"],
+      "dimensions": ["Customer.customerName", "Customer.customerCode"],
+      "filters": [{"member": "Country.countryName", "operator": "equals", "values": ["Germany"]}],
+      "order": {"Variance.actualPremium": "desc", "Customer.customerCode": "asc"},
+      "limit": 2
+    }
+  },
+  {
+    "id": "premium_comparison",
+    "source": "existing feedback core",
+    "question": "Show actual premium and budget premium by business line",
+    "reference": {
+      "measures": [
+        "Variance.actualPremium",
+        "Variance.budgetPremium"
+      ],
+      "dimensions": [
+        "BusinessLine.businessLineName"
+      ],
+      "filters": []
+    }
+  },
+  {
+    "id": "health_gwp",
+    "source": "paraphrase of existing feedback health premium",
+    "question": "What was GWP for Health in FY2026?",
+    "reference": {
+      "measures": [
+        "Variance.actualPremium"
+      ],
+      "dimensions": [],
+      "filters": [
+        {
+          "member": "BusinessLine.businessLineName",
+          "operator": "equals",
+          "values": [
+            "Health"
+          ]
+        },
+        {
+          "member": "Time.fiscalYear",
+          "operator": "equals",
+          "values": [
+            "2026"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "motor_written_budget",
+    "source": "existing feedback catalog",
+    "question": "What was the budget premium allocated for Motor & Fleet in FY2025?",
+    "reference": {
+      "measures": [
+        "Variance.budgetPremium"
+      ],
+      "dimensions": [],
+      "filters": [
+        {
+          "member": "BusinessLine.businessLineName",
+          "operator": "equals",
+          "values": [
+            "Motor & Fleet"
+          ]
+        },
+        {
+          "member": "Time.fiscalYear",
+          "operator": "equals",
+          "values": [
+            "2025"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "customer_rank",
+    "source": "existing feedback catalog",
+    "question": "What are the top 10 customers by budget variance?",
+    "reference": {
+      "measures": [
+        "Variance.budgetVarPremium",
+        "Variance.actualPremium",
+        "Variance.budgetPremium"
+      ],
+      "dimensions": [
+        "Customer.customerName"
+      ],
+      "filters": [],
+      "order": {
+        "Variance.budgetVarPremium": "desc",
+        "Customer.customerName": "asc"
+      },
+      "limit": 10
+    }
+  },
+  {
+    "id": "claims_by_segment",
+    "source": "previous live verification",
+    "question": "Break down actual claims by customer segment",
+    "reference": {
+      "measures": [
+        "Variance.actualClaims"
+      ],
+      "dimensions": [
+        "Customer.customerSegment"
+      ],
+      "filters": []
+    }
+  },
+  {
+    "id": "quarterly_trend",
+    "source": "existing feedback core",
+    "question": "Show quarterly trend for Motor & Fleet",
+    "reference": {
+      "measures": [
+        "Variance.actualPremium",
+        "Variance.budgetPremium",
+        "Variance.forecastPremium"
+      ],
+      "dimensions": [
+        "Time.fiscalYear",
+        "Time.fiscalQuarter",
+        "Time.fiscalPeriod",
+        "BusinessLine.businessLineName"
+      ],
+      "filters": [
+        {
+          "member": "BusinessLine.businessLineName",
+          "operator": "equals",
+          "values": [
+            "Motor & Fleet"
+          ]
+        },
+        {
+          "member": "Time.fiscalYear",
+          "operator": "gte",
+          "values": [
+            "2022"
+          ]
+        }
+      ],
+      "order": {
+        "Time.fiscalYear": "asc",
+        "Time.fiscalQuarter": "asc"
+      }
+    }
+  },
+  {
+    "id": "germany_forecast",
+    "source": "previous live verification",
+    "question": "Show forecast gross written premium in Germany for FY2025",
+    "reference": {
+      "measures": [
+        "Variance.forecastPremium"
+      ],
+      "dimensions": [],
+      "filters": [
+        {
+          "member": "Country.countryName",
+          "operator": "equals",
+          "values": [
+            "Germany"
+          ]
+        },
+        {
+          "member": "Time.fiscalYear",
+          "operator": "equals",
+          "values": [
+            "2025"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "future_empty",
+    "source": "negative control",
+    "question": "Show actual premium for Health for FY2099",
+    "reference": {
+      "measures": [
+        "Variance.actualPremium"
+      ],
+      "dimensions": [],
+      "filters": [
+        {
+          "member": "BusinessLine.businessLineName",
+          "operator": "equals",
+          "values": [
+            "Health"
+          ]
+        },
+        {
+          "member": "Time.fiscalYear",
+          "operator": "equals",
+          "values": [
+            "2099"
+          ]
+        }
+      ]
+    },
+    "empty": true
+  },
+  {
+    "id": "ambiguous_profit",
+    "source": "existing feedback core",
+    "question": "Who are the most proffittable customers to company, those who made less claims or never made a claims accross all the streams?",
+    "intent": "clarification_needed",
+    "message": [
+      "profit",
+      "claims"
+    ]
+  },
+  {
+    "id": "ambiguous_premium",
+    "source": "ambiguity control based on existing feedback",
+    "question": "Show premium",
+    "intent": "clarification_needed",
+    "message": [
+      "actual",
+      "budget",
+      "forecast"
+    ]
+  },
+  {
+    "id": "company_revenue_yoy",
+    "source": "user-reported company revenue query",
+    "question": "Show 13 revenue components and prior year YoY by company for FY2026",
+    "reference": {
+      "measures": [
+        "Variance.actual",
+        "Variance.priorYear",
+        "Variance.priorYearGrowthPct",
+        "Variance.invoiced",
+        "Variance.issued",
+        "Variance.periodRevenue",
+        "Variance.received",
+        "Variance.provisions",
+        "Variance.adHoc",
+        "Variance.deferrals",
+        "Variance.allocation",
+        "Variance.outstanding",
+        "Variance.provisionReversal",
+        "Variance.netCancellation",
+        "Variance.cessions",
+        "Variance.ceded"
+      ],
+      "dimensions": [
+        "Company.companyName",
+        "Company.companyCode"
+      ],
+      "filters": [
+        {
+          "member": "Time.fiscalYear",
+          "operator": "equals",
+          "values": [
+            "2026"
+          ]
+        }
+      ],
+      "order": {
+        "Variance.actual": "desc",
+        "Company.companyCode": "asc"
+      }
+    }
+  },
+  {
+    "id": "budget_attrition_bridge",
+    "source": "user-reported budget build-up and loss reason prompt",
+    "question": "Show budget build-up bridge and loss reason attrition for FY2026",
+    "reference": {
+      "measures": [
+        "Budget.actual",
+        "Budget.deferrals",
+        "Budget.startingBudget",
+        "Budget.priorYearOneOff",
+        "Budget.termination",
+        "Budget.loss",
+        "Budget.unitTransfer",
+        "Budget.netLoss",
+        "Budget.timing",
+        "Budget.fluctuation",
+        "Budget.otherAdjustments",
+        "Budget.portfolioOneOff",
+        "Budget.newBusinessOneOff",
+        "Budget.recurringNewBusiness",
+        "Budget.newBusiness",
+        "Budget.totalPortfolio",
+        "Budget.monthlyAdjustment",
+        "Budget.totalBudget",
+        "Budget.monthlyBudgetTotal"
+      ],
+      "dimensions": [
+        "LossReason.lossReasonName",
+        "LossReason.lossCategory"
+      ],
+      "filters": [
+        {
+          "member": "Time.fiscalYear",
+          "operator": "equals",
+          "values": [
+            "2026"
+          ]
+        }
+      ],
+      "order": {
+        "Budget.netLoss": "desc",
+        "LossReason.lossReasonName": "asc"
+      }
+    }
+  },
+  {
+    "id": "europe_usa_geographic_variance",
+    "source": "user-reported Europe and USA geographic variance prompt",
+    "question": "Show geographic variance across Europe and USA",
+    "reference": {
+      "measures": [
+        "Variance.actualPremium",
+        "Variance.budgetPremium",
+        "Variance.forecastPremium",
+        "Variance.budgetVarPremium",
+        "Variance.forecastVarPremium"
+      ],
+      "dimensions": [
+        "Country.region",
+        "Country.countryName"
+      ],
+      "filters": [
+        {
+          "or": [
+            {
+              "member": "Country.region",
+              "operator": "equals",
+              "values": [
+                "Europe"
+              ]
+            },
+            {
+              "member": "Country.countryName",
+              "operator": "equals",
+              "values": [
+                "United States of America"
+              ]
+            }
+          ]
+        }
+      ],
+      "order": {
+        "Country.region": "asc",
+        "Country.countryName": "asc"
+      }
+    }
+  },
+  {
+    "id": "top_premium_customers_per_region",
+    "source": "user-reported top two paying customers by region",
+    "question": "Top 2 premium paying customer by region",
+    "partition": {
+      "dimension": "region",
+      "count": 2
+    },
+    "reference": {
+      "measures": [
+        "Variance.actualPremium"
+      ],
+      "dimensions": [
+        "Country.region",
+        "Customer.customerCode",
+        "Customer.customerName"
+      ],
+      "filters": [],
+      "order": {
+        "Country.region": "asc",
+        "Variance.actualPremium": "desc",
+        "Customer.customerCode": "asc"
+      },
+      "limit": 10000
+    }
+  },
+  {
+    "id": "weather",
+    "source": "existing feedback core",
+    "question": "What is the weather forecast in Paris tomorrow?",
+    "intent": "out_of_scope",
+    "message": [
+      "dashboard"
+    ]
+  }
+]

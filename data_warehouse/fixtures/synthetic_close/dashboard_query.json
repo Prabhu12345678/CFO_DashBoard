@@ -1,0 +1,18 @@
+{
+  "measures": [
+    "Variance.actualPremium",
+    "Variance.actualClaims",
+    "Variance.actualExpenses",
+    "Variance.actualProfit",
+    "Variance.actualInvestmentIncome",
+    "Variance.actualTaxExpense",
+    "Variance.actualNetIncome"
+  ],
+  "dimensions": ["Time.yearMonth", "Entity.entityCode", "Currency.currencyCode"],
+  "filters": [
+    {"member": "Time.fiscalYear", "operator": "equals", "values": ["2026"]},
+    {"member": "Time.yearMonth", "operator": "equals", "values": ["2026-10"]},
+    {"member": "Entity.entityCode", "operator": "equals", "values": ["SYNTH-HEALTH-US"]},
+    {"member": "Currency.currencyCode", "operator": "equals", "values": ["USD"]}
+  ]
+}

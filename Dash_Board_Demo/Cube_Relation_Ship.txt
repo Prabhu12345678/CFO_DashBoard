@@ -1,0 +1,7 @@
+Relationship between the three cubes
+
+Budget Cube -> Forecast Cube -> Variance Cube
+
+Budget -> Planned Revenue
+Forecast -> Updated Expectation
+Variance -> Actual vs Budget vs Forecast

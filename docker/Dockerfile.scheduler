@@ -1,0 +1,39 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources && \
+    apt-get update && apt-get install -y \
+    postgresql-client \
+    gcc \
+    libpq-dev \
+    curl \
+    netcat-openbsd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install system dependencies
+#RUN apt-get update && apt-get install -y \
+#    postgresql-client \
+#    gcc \
+#    libpq-dev \
+#    curl \
+#    netcat-openbsd \
+#    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements and install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY scheduler/ /app/scheduler/
+COPY data_warehouse/ /app/data_warehouse/
+COPY agent/ /app/agent/
+
+# Create logs directory
+RUN mkdir -p /app/logs
+
+# Set Python path
+ENV PYTHONPATH=/app
+
+# Default command
+CMD ["python", "scheduler/main.py"]

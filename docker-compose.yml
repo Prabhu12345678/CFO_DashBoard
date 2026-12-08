@@ -1,0 +1,180 @@
+#version: '3.8'
+
+services:
+  # Redis Stack (RedisJSON + RediSearch for semantic metadata & hybrid search)
+  redis-stack:
+    image: redis/redis-stack-server:latest
+    container_name: cfo_redis_stack
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_stack_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cfo_network
+
+  # PostgreSQL Data Warehouse
+  postgres:
+    image: postgres:16-alpine
+    container_name: cfo_postgres
+    environment:
+      POSTGRES_DB: cfo_dashboard
+      POSTGRES_USER: cfo_user
+      POSTGRES_PASSWORD: cfo_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-schema:/docker-entrypoint-initdb.d
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cfo_user -d cfo_dashboard"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cfo_network
+
+  # Cube.js Open-Source Semantic Layer (replaces icCube)
+  cubejs:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.cubejs
+    container_name: cfo_cubejs
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: cfo_dashboard
+      POSTGRES_USER: cfo_user
+      POSTGRES_PASSWORD: cfo_password
+      CUBEJS_API_SECRET: ${CUBEJS_API_SECRET:-cfo-dashboard-secret-key-change-in-production}
+      CUBEJS_PORT: 4000
+      NODE_ENV: production
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./docker/cubejs/schema:/app/schema
+      - ./docker/cubejs/cube.js:/app/cube.js
+      - cubejs_cache:/app/.cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    networks:
+      - cfo_network
+
+  # Scheduler / ETL Service
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.scheduler
+    container_name: cfo_scheduler
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: cfo_dashboard
+      POSTGRES_USER: cfo_user
+      POSTGRES_PASSWORD: cfo_password
+      CUBEJS_HOST: cubejs
+      CUBEJS_PORT: 4000
+      CUBEJS_API_SECRET: ${CUBEJS_API_SECRET:-cfo-dashboard-secret-key-change-in-production}
+      DATABASE_URL: postgresql://cfo_user:cfo_password@postgres:5432/cfo_dashboard
+      PYTHONPATH: /app
+    volumes:
+      - ./scheduler:/app/scheduler
+      - ./docker/entrypoint-scheduler.sh:/entrypoint.sh:ro
+      - ./logs:/app/logs
+      - insights_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      cubejs:
+        condition: service_healthy
+    networks:
+      - cfo_network
+    entrypoint: ["/bin/bash", "/entrypoint.sh"]
+
+  # AI Agent API Service
+  agent-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: cfo_agent
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: cfo_dashboard
+      POSTGRES_USER: cfo_user
+      POSTGRES_PASSWORD: cfo_password
+      CUBEJS_HOST: cubejs
+      CUBEJS_PORT: 4000
+      CUBEJS_API_SECRET: ${CUBEJS_API_SECRET:-cfo-dashboard-secret-key-change-in-production}
+      REDIS_URL: ${REDIS_URL:-redis://redis-stack:6379/0}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-llama3.2}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-llama3.2}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0.0}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-600}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      PYTHONPATH: /app
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./agent:/app/agent
+      - ./docker/entrypoint-agent.sh:/entrypoint.sh:ro
+      - insights_data:/app/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis-stack:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      cubejs:
+        condition: service_healthy
+    networks:
+      - cfo_network
+    entrypoint: ["/bin/bash", "/entrypoint.sh"]
+
+  # Frontend Development Server
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cfo_frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      VITE_API_URL: http://localhost:8000
+      VITE_CUBEJS_URL: http://localhost:4000
+      VITE_PROXY_TARGET: http://agent-api:8000
+    depends_on:
+      - agent-api
+    networks:
+      - cfo_network
+
+volumes:
+  postgres_data:
+  cubejs_cache:
+  insights_data:
+  redis_stack_data:
+
+networks:
+  cfo_network:
+    driver: bridge

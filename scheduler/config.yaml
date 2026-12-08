@@ -1,0 +1,204 @@
+# =============================================================================
+# CFO DASHBOARD - SCHEDULER CONFIGURATION
+# Daily data simulation for Insurance Company OLAP Cubes
+# Updated for Cube.js (open-source semantic layer)
+# =============================================================================
+
+# Database Configuration
+database:
+  host: "${DB_HOST:localhost}"
+  port: ${DB_PORT:5432}
+  name: "${DB_NAME:cfo_dashboard}"
+  user: "${DB_USER:postgres}"
+  password: "${DB_PASSWORD:postgres}"
+  pool_size: 10
+  max_overflow: 20
+
+# Cube.js Configuration (replaces icCube)
+cubejs:
+  host: "${CUBEJS_HOST:localhost}"
+  port: ${CUBEJS_PORT:4000}
+  api_secret: "${CUBEJS_API_SECRET:cfo-dashboard-secret-key-change-in-production}"
+  rest_endpoint: "/cubejs-api/v1"
+  meta_endpoint: "/cubejs-api/v1/meta"
+  load_endpoint: "/cubejs-api/v1/load"
+  refresh_endpoint: "/cubejs-api/v1/refresh"
+  ready_endpoint: "/ready"
+
+# Scheduler Configuration
+scheduler:
+  timezone: "UTC"
+  job_defaults:
+    coalesce: true
+    max_instances: 1
+    misfire_grace_time: 300
+  executors:
+    default:
+      type: "threadpool"
+      max_workers: 5
+    processpool:
+      type: "processpool"
+      max_workers: 2
+
+# Job Schedule (Cron expressions in UTC)
+jobs:
+  # Dimension updates - 02:00 UTC daily
+  dim_updates:
+    enabled: true
+    schedule: "0 2 * * *"  # Daily at 02:00
+    timeout_seconds: 1800
+    retry_count: 2
+    retry_delay: 60
+
+  # Budget fact load - 03:00 UTC daily
+  budget_load:
+    enabled: true
+    schedule: "0 3 * * *"  # Daily at 03:00
+    timeout_seconds: 3600
+    retry_count: 2
+    retry_delay: 120
+    params:
+      load_type: "INCREMENTAL"  # FULL, INCREMENTAL
+      versions: ["BUD-2024-APPROVED", "BUD-2024-REV1", "BUD-2024-REV2", "BUD-2025-DRAFT"]
+
+  # Forecast fact load - 04:00 UTC daily
+  forecast_load:
+    enabled: true
+    schedule: "0 4 * * *"  # Daily at 04:00
+    timeout_seconds: 3600
+    retry_count: 2
+    retry_delay: 120
+    params:
+      load_type: "INCREMENTAL"
+      versions: ["FCST-2024-M10", "FCST-2024-M11", "FCST-2024-M12", "FCST-2025-M01"]
+
+  # Variance fact load - 05:00 UTC daily
+  variance_load:
+    enabled: true
+    schedule: "0 5 * * *"  # Daily at 05:00
+    timeout_seconds: 3600
+    retry_count: 2
+    retry_delay: 120
+    params:
+      load_type: "INCREMENTAL"
+      close_periods: ["2024M10", "2024M11", "2024M12"]
+
+  # Balance Sheet snapshot load - 05:15 UTC daily
+  balance_sheet_load:
+    enabled: true
+    schedule: "15 5 * * *"  # Daily at 05:15
+    timeout_seconds: 1800
+    retry_count: 2
+    retry_delay: 60
+
+  # Cube.js pre-aggregation refresh - 05:30 UTC daily
+  cube_refresh:
+    enabled: true
+    schedule: "30 5 * * *"  # Daily at 05:30
+    timeout_seconds: 1800
+    retry_count: 3
+    retry_delay: 60
+    params:
+      refresh_type: "SMART"  # FULL, SMART, INCREMENTAL
+      cubes: ["Budget", "Forecast", "Variance", "BalanceSheet"]
+
+  # AI Analysis trigger - 06:00 UTC daily
+  ai_analysis:
+    enabled: true
+    schedule: "0 6 * * *"  # Daily at 06:00
+    timeout_seconds: 1800
+    retry_count: 1
+    retry_delay: 120
+    params:
+      analysis_types: ["variance_drivers", "trend_analysis", "anomaly_detection", "budget_vs_forecast"]
+      output_format: "json"
+
+# Data Generation Configuration
+generation:
+  # Global scale factors
+  scale_factor: 1.0  # Adjust for data volume
+
+  # Customer distribution
+  customers:
+    total: 500
+    by_region:
+      USA: 250
+      Europe: 250
+    by_segment:
+      Retail: 200
+      SME: 150
+      Corporate: 100
+      Enterprise: 30
+      Affinity: 20
+
+  # Policy configuration
+  policies:
+    per_customer_avg: 3
+    max_per_customer: 10
+    by_business_line:
+      Health: 0.35
+      "Motor & Fleet": 0.45
+      Travel: 0.20
+    by_status:
+      Active: 0.85
+      Lapsed: 0.10
+      Cancelled: 0.03
+      Expired: 0.02
+
+  # Budget configuration
+  budget:
+    base_premium_range:
+      Health: [500, 50000]
+      "Motor & Fleet": [800, 100000]
+      Travel: [50, 5000]
+    loss_ratio_target:
+      Health: 0.72
+      "Motor & Fleet": 0.78
+      Travel: 0.45
+    new_business_rate: 0.15
+    portfolio_growth: 0.08
+    quarterly_adjustment_factor: 0.02
+
+  # Forecast configuration
+  forecast:
+    trend_component: 0.03  # 3% annual growth trend
+    seasonality:
+      Health: [1.0, 1.02, 1.05, 1.03, 1.02, 0.98, 0.97, 0.98, 1.02, 1.03, 1.02, 1.0]
+      "Motor & Fleet": [1.1, 1.0, 1.05, 1.0, 0.95, 0.9, 0.85, 0.9, 1.0, 1.05, 1.1, 1.15]
+      Travel: [0.8, 0.85, 1.1, 1.3, 1.4, 1.2, 1.1, 1.0, 1.1, 1.3, 1.0, 1.5]
+    noise_factor: 0.05
+    reforecast_adjustment: 0.02
+
+  # Variance configuration
+  variance:
+    actual_vs_budget_accuracy: 0.95  # Actual typically within 95% of budget
+    claim_seasonality:
+      Health: [1.0, 1.05, 1.1, 1.05, 1.0, 0.95, 0.9, 0.95, 1.0, 1.05, 1.0, 1.05]
+      "Motor & Fleet": [1.2, 1.1, 1.0, 0.95, 0.9, 0.85, 0.8, 0.85, 0.95, 1.0, 1.1, 1.2]
+      Travel: [0.5, 0.6, 1.2, 1.5, 1.8, 1.3, 1.2, 1.0, 1.3, 1.6, 0.8, 1.0]
+    provision_rate: 0.12
+    outstanding_rate: 0.08
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/scheduler.log"
+  max_bytes: 10485760  # 10MB
+  backup_count: 30
+
+# Monitoring & Alerts
+monitoring:
+  enabled: true
+  metrics_port: 9090
+  health_check_interval: 60
+  alert_on_failure: true
+  alert_webhook: "${ALERT_WEBHOOK:}"
+  slack_webhook: "${SLACK_WEBHOOK:}"
+
+# Performance Tuning
+performance:
+  batch_size: 5000
+  commit_frequency: 1000
+  parallel_workers: 4
+  chunk_size: 10000

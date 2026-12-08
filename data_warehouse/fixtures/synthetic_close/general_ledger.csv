@@ -1,0 +1,11 @@
+journal_id,line_number,posting_date,period,entity,currency,scenario,account_code,debit,credit,description
+SYN-001,1,2026-10-31,2026-10,SYNTH-HEALTH-US,USD,actual,1100,123.45,0.00,Recognize earned premium receivable
+SYN-001,2,2026-10-31,2026-10,SYNTH-HEALTH-US,USD,actual,4000,0.00,123.45,Recognize earned premium
+SYN-002,1,2026-10-31,2026-10,SYNTH-HEALTH-US,USD,actual,5000,40.00,0.00,Record incurred claims
+SYN-002,2,2026-10-31,2026-10,SYNTH-HEALTH-US,USD,actual,2100,0.00,40.00,Record claims payable
+SYN-003,1,2026-10-31,2026-10,SYNTH-HEALTH-US,USD,actual,5100,20.00,0.00,Record underwriting expenses
+SYN-003,2,2026-10-31,2026-10,SYNTH-HEALTH-US,USD,actual,2200,0.00,20.00,Record operating expenses payable
+SYN-004,1,2026-10-31,2026-10,SYNTH-HEALTH-US,USD,actual,1200,7.00,0.00,Accrue investment income receivable
+SYN-004,2,2026-10-31,2026-10,SYNTH-HEALTH-US,USD,actual,4100,0.00,7.00,Recognize investment income
+SYN-005,1,2026-10-31,2026-10,SYNTH-HEALTH-US,USD,actual,5200,10.00,0.00,Accrue income tax expense
+SYN-005,2,2026-10-31,2026-10,SYNTH-HEALTH-US,USD,actual,2300,0.00,10.00,Record income tax payable

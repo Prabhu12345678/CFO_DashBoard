@@ -1,0 +1,2 @@
+{"id": "tuning", "split": "tuning", "question": "Question for tuning", "reference": {"measures": ["Variance.actualPremium"], "order": {"Variance.actualPremium": "desc"}}}
+{"id": "holdout", "split": "holdout", "question": "Question for holdout", "reference": {"measures": ["Variance.actualPremium"], "order": {"Variance.actualPremium": "desc"}}}

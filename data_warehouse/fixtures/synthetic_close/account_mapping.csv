@@ -1,0 +1,11 @@
+account_code,account_name,metric,sign_rule
+1100,Premium receivable,,excluded_balance_sheet
+1200,Investment income receivable,,excluded_balance_sheet
+2100,Claims payable,,excluded_balance_sheet
+2200,Operating expenses payable,,excluded_balance_sheet
+2300,Income tax payable,,excluded_balance_sheet
+4000,Earned premium,actual_premium,credit_minus_debit
+4100,Investment income,actual_investment_income,credit_minus_debit
+5000,Incurred claims,actual_claims,debit_minus_credit
+5100,Underwriting expenses,actual_expenses,debit_minus_credit
+5200,Income tax expense,actual_tax_expense,debit_minus_credit

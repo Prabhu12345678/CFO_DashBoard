@@ -1,0 +1,70 @@
+ Cube - Variance Analysis
+ 
+ # Business terminologies used in insurance and financial reporting, 
+ # presented to business user as Variance Analysis Cube = Actual vs Budget 
+ # vs Forecast by Customer, Policy, Business Line and Time.
+ 
+ Dimensions -
+ Country
+ Company
+ Customer
+ Account Manager
+ Revenue Type
+ Speciality
+ Freuency
+ Office
+ Policy
+ Business Line
+ Business Type
+ Business Unit
+ Date
+ Close Period
+ Adjustment
+ Reference
+ Settled
+ Product Specialty
+ Market Specialty
+ Entity
+ Active Close
+ 
+ Measures -
+ Amount
+ Transactions
+ Last Receipt
+ Last Record
+ 
+ Financial Measures -
+ Actual
+ Prior Year
+ Budget
+ Total Buget
+ Forecast
+ Total Forcast
+ 
+ Revenue Components -
+ Invoiced
+ Provisions
+ Issued
+ Period
+ Ad Hoc
+ Cessions
+ Received
+ Ceded
+ Deferrals
+ Allocation
+ Outstanding
+ Provision Reversal
+ Net Cancellation
+ 
+ Variance Measures -
+ Budget Variance
+ Forecast Variance
+ prior Year Variance
+ Actual vs Budget
+ Actual vs Forecase
+ Actual vs Prior Year
+ %Real vs Budget
+ %Real vs Forecast
+ %Real vs Prior Year
+ Total Budget Variance
+ Total Forecast Variance 

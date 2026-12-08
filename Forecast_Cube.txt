@@ -1,0 +1,38 @@
+ Cube - Forecast
+ 
+ # Forecast Cube is used to manage and analyze forecasted revenue values and compare them against  
+ # budget targets across organizational and customer dimensions 
+ # Forecast Cube = Forecast vs Budget by Customer, Policy, Business Line, Business Unit, and Time.
+ 
+ Dimensions -
+ Revenue Type
+ Customer
+ Company
+ Account Manager
+ Specialty
+ Freuency
+ Country
+ Policy
+ Business Line
+ Office
+ Date
+ Allocation Date
+ Business Type
+ Business Unit
+ Forecast Version
+ Forecast Reference
+ Segment
+ Product Specialty
+ Market Specialty
+ Entity
+ 
+ Base Measures -
+ Amount
+ Last Record
+ 
+ Business Measures -
+ Forecast
+ Total Budget
+ Budget Variance
+ 
+ 

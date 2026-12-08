@@ -1,0 +1,67 @@
+ Cube - Budget
+ 
+ # Budget Cube is used to build annual budget figures by combining existing business,  
+ # expected losses, portfolio changes, and new business oppurtunities
+ # Budget Cube = Budget Planning by Customer, Policy, Business Line, Business Unit, and Time.
+ 
+ Dimensions -
+ Country
+ Loss Reason
+ Office
+ Revenue Type
+ Business Type
+ Budget Version
+ Specialty
+ Business Unit
+ Frequency
+ Date
+ Allocation Date
+ Account Manager
+ Business Line
+ Customer
+ Company
+ Budget Reference
+ Policy
+ Segment
+ Product Specialty
+ Market Specialty
+ Entity
+ 
+ Base Measures -
+ Amount
+ Prior Year One-Off
+ Termination
+ Last Record
+ 
+ Budget Build-Up Measures -
+ Actual
+ Deferrals
+ Starting Budget
+ Prior Year One-Off
+ Termination
+ 
+ Loss Adjustment -
+ Loss
+ Unit Transfer
+ Net Loss
+ 
+ Portfolio Adjustments -
+ Timing
+ Fluctuation
+ Other Adjustments
+ Portfolio One-Off
+ 
+ New Business Measures -
+ New Business One-Off
+ Recurring New Business
+ New Business
+ 
+ Final Budget Measures -
+ Total Portfolio
+ Total Budget
+ Monthly Adjustment
+ Monthly Budget Total
+ 
+ 
+ 
+ 

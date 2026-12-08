@@ -1,0 +1,8 @@
+period,entity,currency,scenario,metric,amount
+2026-10,SYNTH-HEALTH-US,USD,actual,actual_premium,123.45
+2026-10,SYNTH-HEALTH-US,USD,actual,actual_claims,40.00
+2026-10,SYNTH-HEALTH-US,USD,actual,actual_expenses,20.00
+2026-10,SYNTH-HEALTH-US,USD,actual,actual_underwriting_profit,63.45
+2026-10,SYNTH-HEALTH-US,USD,actual,actual_investment_income,7.00
+2026-10,SYNTH-HEALTH-US,USD,actual,actual_tax_expense,10.00
+2026-10,SYNTH-HEALTH-US,USD,actual,actual_net_income,60.45

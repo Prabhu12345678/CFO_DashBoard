@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CFO Dashboard — Internal Management Briefing &amp; 30-Min Demo Deck</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #1e293b;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 40%),
+                  radial-gradient(circle at 85% 85%, rgba(129, 140, 248, 0.08), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Presenter Bar */
+    .topbar {
+      height: 52px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--accent);
+    }
+
+    .pill.success { color: var(--success); border-color: rgba(16, 185, 129, 0.35); }
+    .pill.warning { color: var(--warning); border-color: rgba(245, 158, 11, 0.35); }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 3px;
+      background: rgba(148, 163, 184, 0.15);
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    /* Slide Viewport */
+    .deck {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 28px 44px 72px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .slide.active {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .slide-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    h2 {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    p, li {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+
+    .card {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .card.highlight {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(160deg, rgba(14, 165, 233, 0.08), rgba(17, 24, 39, 0.92));
+    }
+
+    .card.success-card {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.08), rgba(17, 24, 39, 0.92));
+    }
+
+    .metric-big {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .metric-big.green { color: var(--success); }
+    .metric-big.amber { color: var(--warning); }
+
+    code {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      background: rgba(30, 41, 59, 0.9);
+      color: #7dd3fc;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(30, 41, 59, 0.6);
+    }
+
+    .svg-wrap {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .note-box {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(30, 41, 59, 0.55);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .floating-slide-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      z-index: 30;
+    }
+
+    .floating-slide-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .floating-slide-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .floating-slide-btn.active {
+      color: #0b1120;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+
+    @media print {
+      body { height: auto; overflow: visible; background: #0b1120; }
+      .topbar, .progress-track, .floating-slide-nav { display: none; }
+      .deck { overflow: visible; }
+      .slide { position: static; display: flex !important; page-break-after: always; padding-bottom: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="pill">CFO DASHBOARD • INTERNAL MANAGEMENT BRIEFING</span>
+      <span id="slideTiming" class="pill warning">0:00 – 1:30 (1.5 min)</span>
+      <span id="slideCounter">Slide 1 / 13</span>
+    </div>
+    <div class="topbar-controls">
+      <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Prev</button>
+      <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+    </div>
+  </header>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill" style="width: 7.7%;"></div>
+  </div>
+
+  <main class="deck" id="deck">
+    <!-- SLIDE 1 -->
+    <section class="slide active" data-time="0:00 – 1:30 (1.5 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">30-Minute Executive Briefing &amp; Live Demo Plan</div>
+          <h1>AI-Native Insurance CFO Dashboard</h1>
+        </div>
+        <span class="pill success">Total Call: 30 Minutes</span>
+      </div>
+      <div class="grid-2" style="flex:1; align-items: start;">
+        <div class="card highlight">
+          <h3>Platform Purpose</h3>
+          <p style="margin-bottom: 10px;">
+            An end-to-end <strong>fact-grounded financial intelligence platform</strong> built for insurance CFOs and finance teams—combining live Cube.js semantic OLAP, actuarial scenario simulation, and a <strong>Five-Pillar AI Analyst</strong> with zero hallucinated numbers.
+          </p>
+          <ul>
+            <li><strong>10 Executive Views</strong> covering P&amp;L, Balance Sheet, Variance Bridges, Trends, Geography, Customers, and Policy Drill-Through.</li>
+            <li><strong>Zero-Hallucination Guarantee:</strong> Every AI answer is backed by Cube.js SQL dry-run validation and a <code>GroundedFactPack</code>.</li>
+            <li><strong>Privacy-First Deployment:</strong> Runs with local Ollama (<code>llama3.2</code> + <code>nomic-embed-text</code>) or switchable cloud/vLLM providers.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>30-Minute Meeting Agenda</h3>
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Topic</th><th>Slides</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0:00 – 3:30</td><td>Agenda, Problem Statement &amp; Value</td><td>1 – 2</td></tr>
+              <tr><td>3:30 – 10:30</td><td>Architecture, Tech Stack &amp; Business Layers</td><td>3 – 5</td></tr>
+              <tr><td>10:30 – 13:00</td><td>End-to-End UI Navigation Map</td><td>6</td></tr>
+              <tr><td>13:00 – 19:30</td><td>Five-Pillar AI, RAG &amp; Confidence Scoring</td><td>7 – 9</td></tr>
+              <tr><td>19:30 – 21:30</td><td>"Ask the CFO AI Analyst" Smart UX</td><td>10</td></tr>
+              <tr><td>21:30 – 27:30</td><td><strong>Live Product Demo (6 min)</strong></td><td>11</td></tr>
+              <tr><td>27:30 – 30:00</td><td>External Demo Case, ROI Savings &amp; Q&amp;A</td><td>12 – 13</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" data-time="1:30 – 3:30 (2.0 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Why We Built This</div>
+          <h2>Executive Problem Statement &amp; Business Imperative</h2>
+        </div>
+        <span class="pill">Slide 2 • 2.0 min</span>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Legacy Finance Bottlenecks</h3>
+          <ul>
+            <li>Variance commentary &amp; close-cycle decks require manual stitching across Excel, ERP, and BI extracts.</li>
+            <li>Ad-hoc CFO questions ("top 20 combined ratio drivers in FY2026") create multi-day analyst queues.</li>
+            <li>Traditional BI tools lack actuarial what-if simulation tied to Balance Sheet solvency.</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <h3>AI Risk Without Guardrails</h3>
+          <ul>
+            <li>Generic LLMs hallucinate figures, invent join paths, or misread insurance ratios (e.g., Combined Ratio vs. dollar variance).</li>
+            <li>Finance leaders cannot sign off on board numbers without point-to-point auditability.</li>
+            <li>Sending sensitive policy &amp; customer data to external clouds raises compliance concerns.</li>
+          </ul>
+        </div>
+        <div class="card success-card">
+          <h3>Our Solution</h3>
+          <ul>
+            <li><strong>Semantic Cube.js Layer:</strong> Single source of truth over PostgreSQL star schema.</li>
+            <li><strong>Five-Pillar AI Engine:</strong> Enum-locked queries + AST guardrail + SQL dry-run + deterministic formatting.</li>
+            <li><strong>Transparent Trust:</strong> Every view displays a live <code>ConfidenceBadge</code> and audit trail.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note-box">
+        <strong>Key Takeaway for Management:</strong> We combine the speed of natural-language AI with the deterministic rigor of an audited financial ledger.
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" data-time="3:30 – 6:00 (2.5 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">System Blueprint</div>
+          <h2>Detailed End-to-End Architecture</h2>
+        </div>
+        <span class="pill">Slide 3 • 2.5 min</span>
+      </div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 340" width="100%" height="305" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+          </defs>
+          <!-- Frontend -->
+          <rect x="18" y="30" width="200" height="275" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="118" y="55" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">Frontend (Port 3000)</text>
+          <text x="118" y="75" text-anchor="middle" fill="#cbd5e1" font-size="11">React 18 + TypeScript + Vite</text>
+          <rect x="34" y="92" width="168" height="38" rx="6" fill="#0f172a" stroke="#334155"/>
+          <text x="118" y="115" text-anchor="middle" fill="#f8fafc" font-size="11">10 Dashboard Tabs &amp; Modals</text>
+          <rect x="34" y="142" width="168" height="38" rx="6" fill="#0f172a" stroke="#334155"/>
+          <text x="118" y="165" text-anchor="middle" fill="#f8fafc" font-size="11">Recharts &amp; DataTable</text>
+          <rect x="34" y="192" width="168" height="38" rx="6" fill="#0f172a" stroke="#334155"/>
+          <text x="118" y="215" text-anchor="middle" fill="#f8fafc" font-size="11">Ask CFO AI Analyst UI</text>
+          <rect x="34" y="242" width="168" height="38" rx="6" fill="#0f172a" stroke="#334155"/>
+          <text x="118" y="265" text-anchor="middle" fill="#f8fafc" font-size="11">Simulation Cockpit</text>
+
+          <!-- Arrow 1 -->
+          <line x1="218" y1="165" x2="266" y2="165" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+          <text x="242" y="155" text-anchor="middle" fill="#94a3b8" font-size="10">REST</text>
+
+          <!-- FastAPI Agent -->
+          <rect x="270" y="30" width="235" height="275" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/>
+          <text x="387" y="55" text-anchor="middle" fill="#818cf8" font-size="13" font-weight="700">AI Agent API (Port 8000)</text>
+          <text x="387" y="75" text-anchor="middle" fill="#cbd5e1" font-size="11">FastAPI + Strawberry GraphQL</text>
+          <rect x="286" y="92" width="203" height="38" rx="6" fill="#0f172a" stroke="#334155"/>
+          <text x="387" y="115" text-anchor="middle" fill="#f8fafc" font-size="11">GraphQL Metadata &amp; Scope Guard</text>
+          <rect x="286" y="142" width="203" height="38" rx="6" fill="#0f172a" stroke="#334155"/>
+          <text x="387" y="165" text-anchor="middle" fill="#f8fafc" font-size="11">Enum-Locked Schema &amp; AST Guard</text>
+          <rect x="286" y="192" width="203" height="38" rx="6" fill="#0f172a" stroke="#334155"/>
+          <text x="387" y="215" text-anchor="middle" fill="#f8fafc" font-size="11">Grounding &amp; Confidence Scorer</text>
+          <rect x="286" y="242" width="203" height="38" rx="6" fill="#0f172a" stroke="#334155"/>
+          <text x="387" y="265" text-anchor="middle" fill="#f8fafc" font-size="11">Actuarial Simulation &amp; Drivers</text>
+
+          <!-- Arrows to Data / Cache / LLM -->
+          <line x1="505" y1="95" x2="555" y2="75" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+          <line x1="505" y1="165" x2="555" y2="165" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+          <line x1="505" y1="245" x2="555" y2="260" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- Redis Stack -->
+          <rect x="560" y="30" width="195" height="82" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+          <text x="657" y="54" text-anchor="middle" fill="#10b981" font-size="12.5" font-weight="700">Redis Stack (Port 6379)</text>
+          <text x="657" y="74" text-anchor="middle" fill="#cbd5e1" font-size="11">RediSearch + RedisJSON</text>
+          <text x="657" y="92" text-anchor="middle" fill="#94a3b8" font-size="10">Metadata + Rubric RAG Vectors</text>
+
+          <!-- Cube.js -->
+          <rect x="560" y="126" width="195" height="82" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="657" y="150" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="700">Cube.js Semantic (4000)</text>
+          <text x="657" y="170" text-anchor="middle" fill="#cbd5e1" font-size="11">/v1/load, /v1/sql, /v1/meta</text>
+          <text x="657" y="188" text-anchor="middle" fill="#94a3b8" font-size="10">Variance, Budget, Forecast, BS</text>
+
+          <!-- Ollama / LLM -->
+          <rect x="560" y="222" width="195" height="82" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="657" y="246" text-anchor="middle" fill="#f59e0b" font-size="12.5" font-weight="700">LLM Inference (Local/API)</text>
+          <text x="657" y="266" text-anchor="middle" fill="#cbd5e1" font-size="11">Ollama llama3.2 + nomic-embed</text>
+          <text x="657" y="284" text-anchor="middle" fill="#94a3b8" font-size="10">Or OpenAI-compat / Anthropic</text>
+
+          <!-- Arrow to Postgres -->
+          <line x1="755" y1="165" x2="795" y2="165" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- PostgreSQL + Scheduler -->
+          <rect x="800" y="75" width="162" height="120" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+          <text x="881" y="102" text-anchor="middle" fill="#10b981" font-size="12.5" font-weight="700">PostgreSQL 16</text>
+          <text x="881" y="122" text-anchor="middle" fill="#cbd5e1" font-size="11">Data Warehouse (5432)</text>
+          <text x="881" y="142" text-anchor="middle" fill="#94a3b8" font-size="10">Fact &amp; Dimension Tables</text>
+          <text x="881" y="160" text-anchor="middle" fill="#94a3b8" font-size="10">Star Schema + Views</text>
+
+          <rect x="800" y="212" width="162" height="92" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+          <text x="881" y="238" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Scheduler / ETL</text>
+          <text x="881" y="258" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Daily Snapshot &amp; Insights</text>
+          <text x="881" y="276" text-anchor="middle" fill="#94a3b8" font-size="10">Pre-computed Briefs</text>
+        </svg>
+      </div>
+      <div class="note-box">
+        Orchestrated via <code>docker-compose.yml</code> across 6 containerized services (<code>frontend</code>, <code>agent-api</code>, <code>cubejs</code>, <code>postgres</code>, <code>redis-stack</code>, <code>scheduler</code>) + host Ollama.
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" data-time="6:00 – 8:00 (2.0 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Engineering Inventory</div>
+          <h2>Technologies &amp; Core Components Used</h2>
+        </div>
+        <span class="pill">Slide 4 • 2.0 min</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Frontend &amp; Visualization (<code>frontend/src/</code>)</h3>
+          <table>
+            <tbody>
+              <tr><td><strong>React 18 + TypeScript + Vite 5</strong></td><td>SPA shell (<code>App.tsx</code>, <code>lib/api.ts</code>) &amp; fast HMR bundling</td></tr>
+              <tr><td><strong>Layout &amp; Navigation</strong></td><td><code>Layout</code>, <code>Sidebar</code>, <code>Header</code>, <code>PageContent</code>, <code>Alert</code>, <code>LoadingSpinner</code>, <code>Tooltip</code></td></tr>
+              <tr><td><strong>Data &amp; KPI Components</strong></td><td><code>KPICard</code>, <code>KPIRow</code>, <code>ChartCard</code> (Recharts + Lucide), <code>DataTable</code>, <code>ConfidenceBadge</code></td></tr>
+              <tr><td><strong>Domain Views &amp; Modals</strong></td><td><code>AIInsightsPanel</code>, <code>SimulationCockpit</code>, <code>EnterpriseExplorerTab</code>, <code>DrillDownModal</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Backend, Semantic Layer, ETL &amp; AI</h3>
+          <table>
+            <tbody>
+              <tr><td><strong>FastAPI + Pydantic</strong></td><td>REST gateway (<code>agent/api.py</code>), <code>cubejs_client.py</code>, <code>llm_client.py</code></td></tr>
+              <tr><td><strong>Strawberry GraphQL</strong></td><td>Mounted at <code>/graphql</code> (<code>graphql_server.py</code>) for Pillar 2 semantic context</td></tr>
+              <tr><td><strong>Cube.js + PostgreSQL 16</strong></td><td>Semantic OLAP cubes, <code>Views.js</code>, SQL dry-run &amp; star schema</td></tr>
+              <tr><td><strong>Redis Stack + Ollama</strong></td><td>RediSearch HNSW/BM25, RedisJSON, <code>llama3.2</code> &amp; <code>nomic-embed-text</code></td></tr>
+              <tr><td><strong><code>pyparsing</code> &amp; Scheduler</strong></td><td>AST/grammar validation (<code>cube_query_grammar.py</code>) &amp; <code>scheduler/main.py</code> ETL</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" data-time="8:00 – 10:30 (2.5 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Domain Modeling</div>
+          <h2>Business Layers Implemented</h2>
+        </div>
+        <span class="pill">Slide 5 • 2.5 min</span>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <h3>1. Data Warehouse Layer</h3>
+          <p>PostgreSQL 16 star schema storing granular policy, claims, reserves, budget versions, forecast versions, and balance sheet snapshots.</p>
+        </div>
+        <div class="card highlight">
+          <h3>2. Cube.js Semantic Layer</h3>
+          <ul>
+            <li><strong>Fact Cubes:</strong> <code>Variance</code>, <code>Budget</code>, <code>Forecast</code>, <code>BalanceSheet</code> + <code>Views.js</code>.</li>
+            <li><strong>Governance &amp; ETL:</strong> <code>ActiveClose</code>, <code>BudgetVersion</code>, <code>ForecastVersion</code>, <code>EtlBatchLog</code>.</li>
+            <li><strong>Dimensions (29):</strong> <code>BusinessLine</code>, <code>BusinessUnit</code>, <code>Customer</code>, <code>Country</code>, <code>Policy</code>, <code>Product</code>, <code>ProductSpecialty</code>, <code>MarketSpecialty</code>, <code>Specialty</code>, <code>Reinsurance</code>, <code>Channel</code>, <code>Company</code>, <code>Entity</code>, <code>Office</code>, <code>Segment</code>, <code>Currency</code>, <code>RevenueType</code>, <code>Frequency</code>, <code>LossReason</code>, <code>Adjustment</code>, <code>Settled</code>, <code>AccountManager</code>, <code>ClosePeriod</code>, <code>AllocationDate</code>, <code>Time</code> &amp; Reference cubes.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>3. Deterministic &amp; Actuarial Layer</h3>
+          <ul>
+            <li><code>DashboardQueries</code>, <code>QueryTemplates</code> &amp; <code>query_cubes.py</code> for zero-latency KPIs.</li>
+            <li><code>simulation.py</code>: 12-lever actuarial stress-testing &amp; Balance Sheet solvency impact.</li>
+            <li><code>variance_drivers.py</code>: Price/Volume/Mix/FX/Other bridge.</li>
+            <li><code>scheduler/main.py</code> &amp; <code>config.yaml</code>: automated daily snapshots.</li>
+          </ul>
+        </div>
+        <div class="card success-card">
+          <h3>4. AI &amp; Grounding Layer</h3>
+          <ul>
+            <li>Five-Pillar NL-to-Cube query compiler.</li>
+            <li><code>GroundedFactPack</code> exact totals across 100% of rows.</li>
+            <li><code>nl_formatter.py</code> point-to-point justification trail.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note-box">
+        <strong>Why Layered Separation Matters:</strong> Business definitions (e.g., <em>Actual Net Combined Ratio</em> = <code>(Actual Net Claims + Actual Expenses) / Actual Net Earned Premium</code>) live once in Cube.js—neither the UI nor the LLM ever invents a formula.
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" data-time="10:30 – 13:00 (2.5 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">User Journey</div>
+          <h2>End-to-End UI Navigation Map</h2>
+        </div>
+        <span class="pill">Slide 6 • 2.5 min</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Persistent Shell &amp; Global Controls</h3>
+          <ul>
+            <li><strong>Fixed Top Bar &amp; Side Panel:</strong> Viewport-locked shell so navigation stays stationary while only the page body scrolls.</li>
+            <li><strong>Time Granularity Switcher:</strong> Daily, Weekly, Monthly, Quarterly, Half-Yearly, Yearly.</li>
+            <li><strong>Theme, Alerts &amp; Refresh:</strong> Light/Dark mode, variance notification bell, and manual live reload.</li>
+            <li><strong>Full P&amp;L Drill-Down Modal:</strong> Available from Overview, Variance, Trends, Geography, Customers, Policies, and AI Insights.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>10 Purpose-Built Navigation Tabs</h3>
+          <table>
+            <tbody>
+              <tr><td><strong>Overview</strong></td><td>Executive KPIs, Business Line summary, Waterfall bridge</td></tr>
+              <tr><td><strong>Enterprise &amp; Cubes</strong></td><td>13 revenue components, YoY, Budget/Forecast governance</td></tr>
+              <tr><td><strong>Scenario Simulator</strong></td><td>12 actuarial levers + P&amp;L/Balance Sheet solvency impact</td></tr>
+              <tr><td><strong>P&amp;L &amp; Balance Sheet</strong></td><td>Full income statement, assets, liabilities &amp; equity</td></tr>
+              <tr><td><strong>Variance Analysis</strong></td><td>Price/Volume/Mix/FX/Other drivers &amp; alerts</td></tr>
+              <tr><td><strong>Trends / Geography / Customers</strong></td><td>Time-series, Europe vs USA, Top 20 customer rankings</td></tr>
+              <tr><td><strong>Policies</strong></td><td>Policy Drill-Through with search, business line &amp; status filters</td></tr>
+              <tr><td><strong>AI Insights</strong></td><td>Executive Brief + "Ask the CFO AI Analyst"</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" data-time="13:00 – 16:00 (3.0 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Core Intelligence Engine</div>
+          <h2>Five-Pillar AI Intelligence Architecture &amp; Flowchart</h2>
+        </div>
+        <span class="pill">Slide 7 • 3.0 min</span>
+      </div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 210" width="100%" height="190" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+          </defs>
+          <!-- Question -->
+          <rect x="10" y="65" width="105" height="72" rx="8" fill="#0f172a" stroke="#94a3b8"/>
+          <text x="62" y="95" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">User Question</text>
+          <text x="62" y="113" text-anchor="middle" fill="#94a3b8" font-size="10">+ Scope Guard</text>
+          <line x1="115" y1="101" x2="140" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr2)"/>
+
+          <!-- Pillar 1 -->
+          <rect x="144" y="38" width="142" height="126" rx="8" fill="#1e293b" stroke="#10b981"/>
+          <text x="215" y="60" text-anchor="middle" fill="#10b981" font-size="11.5" font-weight="700">Pillar 1: Ingest</text>
+          <text x="215" y="80" text-anchor="middle" fill="#cbd5e1" font-size="10">redis_metadata_store</text>
+          <text x="215" y="98" text-anchor="middle" fill="#94a3b8" font-size="9.5">Cube /v1/meta +</text>
+          <text x="215" y="113" text-anchor="middle" fill="#94a3b8" font-size="9.5">DISTINCT values</text>
+          <text x="215" y="132" text-anchor="middle" fill="#94a3b8" font-size="9.5">indexed in Redis</text>
+          <line x1="286" y1="101" x2="310" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr2)"/>
+
+          <!-- Pillar 2 -->
+          <rect x="314" y="38" width="142" height="126" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+          <text x="385" y="60" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">Pillar 2: GraphQL</text>
+          <text x="385" y="80" text-anchor="middle" fill="#cbd5e1" font-size="10">graphql_server.py (/graphql)</text>
+          <text x="385" y="98" text-anchor="middle" fill="#94a3b8" font-size="9.5">Strawberry + Hybrid RAG</text>
+          <text x="385" y="113" text-anchor="middle" fill="#94a3b8" font-size="9.5">searchRelevantCubes +</text>
+          <text x="385" y="132" text-anchor="middle" fill="#94a3b8" font-size="9.5">1-2 Hop Join Pruning</text>
+          <line x1="456" y1="101" x2="480" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr2)"/>
+
+          <!-- Pillar 3 -->
+          <rect x="484" y="38" width="148" height="126" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+          <text x="558" y="60" text-anchor="middle" fill="#f59e0b" font-size="11.5" font-weight="700">Pillar 3: Compile</text>
+          <text x="558" y="80" text-anchor="middle" fill="#cbd5e1" font-size="10">locked_schema_builder</text>
+          <text x="558" y="98" text-anchor="middle" fill="#94a3b8" font-size="9.5">Deterministic compiler</text>
+          <text x="558" y="113" text-anchor="middle" fill="#94a3b8" font-size="9.5">or Enum-Locked Llama</text>
+          <text x="558" y="132" text-anchor="middle" fill="#94a3b8" font-size="9.5">(Strict JSON + Retry)</text>
+          <line x1="632" y1="101" x2="656" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr2)"/>
+
+          <!-- Pillar 4 -->
+          <rect x="660" y="38" width="142" height="126" rx="8" fill="#1e293b" stroke="#818cf8"/>
+          <text x="731" y="60" text-anchor="middle" fill="#818cf8" font-size="11.5" font-weight="700">Pillar 4: Guardrail</text>
+          <text x="731" y="80" text-anchor="middle" fill="#cbd5e1" font-size="10">ast_guardrail.py</text>
+          <text x="731" y="98" text-anchor="middle" fill="#94a3b8" font-size="9.5">pyparsing Grammar +</text>
+          <text x="731" y="113" text-anchor="middle" fill="#94a3b8" font-size="9.5">Join-Graph Check +</text>
+          <text x="731" y="132" text-anchor="middle" fill="#94a3b8" font-size="9.5">Self-Correction Retry</text>
+          <line x1="802" y1="101" x2="826" y2="101" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr2)"/>
+
+          <!-- Pillar 5 -->
+          <rect x="830" y="38" width="140" height="126" rx="8" fill="#1e293b" stroke="#10b981"/>
+          <text x="900" y="60" text-anchor="middle" fill="#10b981" font-size="11.5" font-weight="700">Pillar 5: Ground</text>
+          <text x="900" y="80" text-anchor="middle" fill="#cbd5e1" font-size="10">dry_run_and_execute</text>
+          <text x="900" y="98" text-anchor="middle" fill="#94a3b8" font-size="9.5">Cube /v1/sql Dry-Run</text>
+          <text x="900" y="113" text-anchor="middle" fill="#94a3b8" font-size="9.5">GroundedFactPack +</text>
+          <text x="900" y="132" text-anchor="middle" fill="#94a3b8" font-size="9.5">verify_text_grounding</text>
+        </svg>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Where Five-Pillar Intelligence Is Used</h3>
+          <ul>
+            <li><strong>Ask the CFO AI Analyst</strong> (<code>POST /query/natural-language</code>) — primary natural-language entrypoint.</li>
+            <li><strong>RAG Autocomplete &amp; Inventory</strong> (<code>/rag/questions/suggest</code>, <code>/rag/search-words</code>).</li>
+            <li><strong>Executive Insights &amp; Simulation Briefs</strong> — share the <code>GroundedFactPack</code> + <code>verify_text_grounding</code> verification engine.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>All 16 Agent Services &amp; Skills</h3>
+          <ul>
+            <li><strong>Metadata &amp; GraphQL:</strong> <code>redis_metadata_store</code>, <code>graphql_server</code>, <code>cube_metadata_service</code>, <code>rubric_rag_store</code>, <code>business_term_matcher</code>.</li>
+            <li><strong>Compilers &amp; Guardrails:</strong> <code>cube_agent_pipeline</code>, <code>locked_schema_builder</code>, <code>metadata_query_compiler</code>, <code>ast_guardrail</code>, <code>cube_query_grammar</code>.</li>
+            <li><strong>Domain &amp; Formatting:</strong> <code>catalog_context</code>, <code>catalog_question</code>, <code>dashboard_queries</code>, <code>dashboard_query_language</code>, <code>semantic_ambiguity</code>, <code>country_customer_ranking</code>, <code>grouped_premium_ranking</code>, <code>nl_formatter</code>, <code>grounding</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" data-time="16:00 – 18:00 (2.0 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Retrieval-Augmented Intelligence</div>
+          <h2>How RAG ("RAF") Works Inside the Five Pillars</h2>
+        </div>
+        <span class="pill">Slide 8 • 2.0 min</span>
+      </div>
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Dual Redis Stack RAG Architecture</h3>
+          <ul>
+            <li><strong>1. Schema &amp; Value RAG (<code>RedisMetadataStore</code>):</strong> Indexes all Cube.js measures, dimensions, descriptions, and <code>DISTINCT</code> allowed categorical values with 768-dim <code>nomic-embed-text</code> embeddings. Prevents sending huge schemas to the LLM.</li>
+            <li><strong>2. Rubric &amp; Historical Question RAG (<code>RubricRAGStore</code>, <code>idx:rubric_questions</code>):</strong> Indexes verified rubric prompts and <strong>automatically persists every successful Ask AI query</strong> (<code>family="ask_ai"</code>) in a background thread.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Hybrid Retrieval &amp; Re-Ranking Flow</h3>
+          <ul>
+            <li><strong>Step 1 (BM25 + Vector):</strong> Combines RediSearch keyword matching with cosine vector similarity for fast sub-second candidate retrieval.</li>
+            <li><strong>Step 2 (Optional Llama Rank):</strong> Users can toggle <code>Llama Rank</code> in the UI (<code>use_llm=true</code>) to re-rank top candidates with Llama 3.2.</li>
+            <li><strong>Step 3 (Fallback Clarification):</strong> When a user prompt is ambiguous (<code>AMBIGUITY_UNVERIFIED</code>), RAG surfaces the closest 4 verified questions as clickable clarification options.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note-box">
+        <strong>Compounding Value:</strong> Every verified question a CFO or analyst asks automatically enriches <code>idx:rubric_questions</code>, making future autocomplete and ambiguity resolution smarter over time.
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide" data-time="18:00 – 19:30 (1.5 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Explainable Trust</div>
+          <h2>How Confidence Scores Are Calculated on Every View</h2>
+        </div>
+        <span class="pill">Slide 9 • 1.5 min</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Standard Dashboard &amp; Ask AI Views (<code>build_fact_pack</code>)</h3>
+          <p style="margin-bottom: 10px;">Implemented in <code>agent/skills/grounding.py</code> across 100% of returned Cube.js rows:</p>
+          <div class="note-box" style="margin-bottom: 10px;">
+            <code>score = 0.50 × completeness + 0.30 × sample_coverage + 0.20 × freshness</code>
+          </div>
+          <ul>
+            <li><strong>Completeness (50%):</strong> Ratio of expected Cube measures present with non-null data.</li>
+            <li><strong>Sample Coverage (30%):</strong> Scales with returned row count (<code>0.0</code> if 0 rows).</li>
+            <li><strong>Freshness (20%):</strong> <code>1.0</code> for live Cube.js queries; <code>0.78</code> for scheduled snapshot fallback.</li>
+            <li><strong>Thresholds:</strong> <span style="color:var(--success);font-weight:700;">High ≥ 0.80</span> • <span style="color:var(--warning);font-weight:700;">Medium ≥ 0.55</span> • <span style="color:var(--danger);font-weight:700;">Low &lt; 0.55</span>.</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <h3>Scenario Simulator Confidence (<code>compute_simulation_confidence</code>)</h3>
+          <p style="margin-bottom: 10px;">Adjusts baseline confidence for actuarial shock distance &amp; Balance Sheet availability:</p>
+          <div class="note-box" style="margin-bottom: 10px;">
+            <code>overall = 0.40 × baseline + 0.30 × parameter_certainty + 0.20 × bs_grounding + 0.10 × horizon</code>
+          </div>
+          <ul>
+            <li><strong>Parameter Certainty (30%):</strong> Decays smoothly as total shock stress index increases (<code>max(0.35, 1.0 - 0.28 × min(stress, 2.2))</code>).</li>
+            <li><strong>Balance Sheet Grounding (20%):</strong> <code>1.0</code> when live Balance Sheet snapshot verifies <code>Assets = Liabilities + Equity</code>; <code>0.55</code> otherwise.</li>
+            <li><strong>Horizon Coverage (10%):</strong> Scales with number of periods evaluated (up to 6).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide" data-time="19:30 – 21:30 (2.0 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Flagship Feature</div>
+          <h2>"Ask the CFO AI Analyst" — Smart, Tidy &amp; Grounded</h2>
+        </div>
+        <span class="pill">Slide 10 • 2.0 min</span>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Clean, On-Demand UX</h3>
+          <ul>
+            <li><strong>Helper Bar:</strong> <code>Recent Questions</code> (persisted locally), <code>Matching Questions</code> (RAG, appears while typing), and <code>Quick Topics</code>—all hidden until clicked.</li>
+            <li><strong>Data-First Results:</strong> Returns a compact summary bar + typed <code>DataTable</code> (proper ratios, currencies, and years).</li>
+            <li><strong>On-Demand Audit:</strong> <code>AI Analysis</code>, <code>Point-to-Point Justification</code>, and <code>Cube.js Query</code> expand only when needed.</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <h3>Resilient Execution</h3>
+          <ul>
+            <li><strong>Deterministic First:</strong> Catalog &amp; connected-cube compiler resolve common queries without LLM latency.</li>
+            <li><strong>Strict JSON &amp; Auto-Retry:</strong> Enforces <code>OLLAMA_STRICT_JSON_SCHEMA</code>, detects token truncation (<code>done_reason=length</code>), and retries once cleanly.</li>
+            <li><strong>Clarification Loop:</strong> Asks targeted follow-up options instead of guessing.</li>
+          </ul>
+        </div>
+        <div class="card success-card">
+          <h3>Zero-Hallucination Output</h3>
+          <ul>
+            <li><strong>Scope Guard:</strong> Rejects off-topic / non-financial prompts upfront.</li>
+            <li><strong>Deterministic Formatting:</strong> Numbers come directly from Cube rows &amp; <code>GroundedFactPack</code>.</li>
+            <li><strong><code>verify_text_grounding</code>:</strong> Audits numeric claims; marks 0-row queries <code>grounding_verified=False</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11 -->
+    <section class="slide" data-time="21:30 – 27:30 (6.0 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Live Walkthrough Script</div>
+          <h2>6-Minute Live Product Demo Runbook</h2>
+        </div>
+        <span class="pill warning">Live Demo • 6.0 min</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Minute</th><th>Tab / Screen</th><th>Action to Show</th><th>Key Talking Point</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>21:30 – 22:30</strong></td>
+            <td><strong>Overview</strong></td>
+            <td>Switch granularity (Quarterly → Yearly); open <em>Full P&amp;L Drill-Down</em>.</td>
+            <td>Sub-second semantic Cube.js queries, stationary nav shell, live ConfidenceBadge.</td>
+          </tr>
+          <tr>
+            <td><strong>22:30 – 24:00</strong></td>
+            <td><strong>Scenario Simulator</strong></td>
+            <td>Adjust Premium Rate (+5%) &amp; Claims Severity (+8%); inspect Balance Sheet impact.</td>
+            <td>Real-time P&amp;L + solvency ratio stress-test with dynamic confidence decay.</td>
+          </tr>
+          <tr>
+            <td><strong>24:00 – 25:00</strong></td>
+            <td><strong>Policies</strong></td>
+            <td>Filter by Business Line (<em>Health</em>), Status (<em>Active</em>), and search a policy number.</td>
+            <td>Instant Policy Drill-Through down to individual policy variance &amp; customer.</td>
+          </tr>
+          <tr>
+            <td><strong>25:00 – 27:30</strong></td>
+            <td><strong>AI Insights (Ask AI)</strong></td>
+            <td>Type a question → show <em>Matching Questions</em> → run query → toggle <em>AI Analysis</em> &amp; <em>Cube.js Query</em> → show <em>Recent Questions</em>.</td>
+            <td>Tidy UI, strict Cube.js grounding, Point-to-Point Justification Trail, and local LLM privacy.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note-box">
+        <strong>Demo Prompt Suggestion:</strong> <em>"What are the top 10 customers by budget variance?"</em> followed by <em>"Show quarterly trend for Motor &amp; Fleet"</em>.
+      </div>
+    </section>
+
+    <!-- SLIDE 12 -->
+    <section class="slide" data-time="27:30 – 29:00 (1.5 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Commercial &amp; Customer Value</div>
+          <h2>External Demo Rationale, Economic Benefits &amp; Go-Live Savings</h2>
+        </div>
+        <span class="pill">Slide 12 • 1.5 min</span>
+      </div>
+      <div class="grid-3">
+        <div class="card highlight">
+          <h3>Why Demo to External Customers</h3>
+          <ul>
+            <li><strong>Immediate Differentiation:</strong> Most BI vendors show static dashboards or ungrounded chatbots; we show <em>audited, enum-locked</em> AI + actuarial simulation in one pane.</li>
+            <li><strong>Data Sovereignty Story:</strong> Runs 100% on-premise / private VPC with local Ollama—critical for regulated insurers.</li>
+            <li><strong>Self-Service Proof:</strong> Prospects see their own financial questions answered with SQL/Cube lineage in seconds.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Economic Benefits</h3>
+          <ul>
+            <li><strong>Zero Per-Seat BI Licensing:</strong> Built on open-source React, FastAPI, Cube.js, PostgreSQL, Redis Stack, and Ollama.</li>
+            <li><strong>Eliminates Ad-Hoc Bottlenecks:</strong> Finance leaders self-serve customer, policy, and variance queries without waiting on BI tickets.</li>
+            <li><strong>Faster Month-End &amp; Board Prep:</strong> Automated Executive Briefs, Variance Drivers, and 13-component YoY bridges.</li>
+          </ul>
+        </div>
+        <div class="card success-card">
+          <h3>Illustrative Customer Go-Live Savings*</h3>
+          <div class="metric-big green">60% – 80%</div>
+          <p style="margin-bottom: 8px;">Projected reduction in manual ad-hoc reporting &amp; variance-deck prep effort.</p>
+          <ul>
+            <li><strong>Analyst Hours Saved:</strong> ~15–25 hrs/week per finance team shifted from data wrangling to strategic review.</li>
+            <li><strong>Software Cost Avoidance:</strong> Eliminates per-user commercial BI/OLAP + external LLM token fees at scale.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note-box">
+        <strong>*Note on Figures:</strong> Savings ranges above are <em>illustrative management estimates</em> for a mid-size insurer; actual ROI depends on seat count, legacy license footprint, and current close-cycle effort.
+      </div>
+    </section>
+
+    <!-- SLIDE 13 -->
+    <section class="slide" data-time="29:00 – 30:00 (1.0 min)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Wrap-Up</div>
+          <h2>Expected Management Q&amp;A</h2>
+        </div>
+        <span class="pill">Slide 13 • 1.0 min</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Q1: Can the AI hallucinate or invent financial numbers?</h3>
+          <p>No. Queries are enum-locked to Cube.js metadata, validated by the <code>pyparsing</code> AST guardrail and Cube <code>/v1/sql</code> dry-run, and answers are formatted deterministically from returned rows with <code>verify_text_grounding</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Q2: Can customers use Claude / OpenAI / vLLM instead of Ollama?</h3>
+          <p>Yes. The provider switcher supports local Ollama, OpenAI-compatible (vLLM / LM Studio), Anthropic Claude, or Deterministic-Only mode (no LLM).</p>
+        </div>
+        <div class="card">
+          <h3>Q3: How is multi-tenant / row-level security handled?</h3>
+          <p>Cube.js enforces JWT <code>securityContext</code> per request, and production mode locks down LLM config &amp; metadata mutation endpoints.</p>
+        </div>
+        <div class="card">
+          <h3>Q4: What is required to take this live with a customer?</h3>
+          <p>Map the customer's warehouse tables to Cube.js schemas, run <code>/metadata/sync</code> into Redis Stack, and deploy the Docker Compose stack in their VPC.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="floating-slide-nav" id="floatingSlideNav" aria-label="Direct slide navigation"></nav>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const floatingNav = document.getElementById('floatingSlideNav');
+    let current = 0;
+
+    const floatingButtons = slides.map((s, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'floating-slide-btn';
+      btn.textContent = String(i + 1);
+      const heading = s.querySelector('h1, h2');
+      btn.title = heading ? `${i + 1}. ${heading.textContent.trim()}` : `Slide ${i + 1}`;
+      btn.setAttribute('aria-label', `Go to slide ${i + 1}`);
+      btn.addEventListener('click', () => goToSlide(i));
+      floatingNav.appendChild(btn);
+      return btn;
+    });
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      floatingButtons.forEach((b, i) => {
+        const isActive = i === current;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-current', isActive ? 'step' : 'false');
+      });
+      document.getElementById('slideCounter').textContent = `Slide ${current + 1} / ${slides.length}`;
+      document.getElementById('slideTiming').textContent = slides[current].dataset.time || '';
+      document.getElementById('progressFill').style.width = `${((current + 1) / slides.length) * 100}%`;
+      document.getElementById('prevBtn').disabled = current === 0;
+      document.getElementById('nextBtn').disabled = current === slides.length - 1;
+    }
+
+    function goToSlide(index) {
+      const next = Math.max(0, Math.min(slides.length - 1, index));
+      if (next !== current) {
+        current = next;
+        render();
+      }
+    }
+
+    function changeSlide(delta) {
+      goToSlide(current + delta);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        changeSlide(-1);
+      } else if (e.key === 'Home') {
+        current = 0;
+        render();
+      } else if (e.key === 'End') {
+        current = slides.length - 1;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
