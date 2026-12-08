@@ -71,7 +71,7 @@ The script compares full-precision decimal amounts and reports differences as da
 
 ## Verification performed
 
-- 61 Python tests passed, including readiness, production endpoint restrictions, and executive brief failure cases.
+- 61 Python tests passed during the initial production-readiness gate, including readiness, production endpoint restrictions, and executive brief failure cases (the `tests/` suite has since expanded to 101 collected tests covering the five-pillar agent, grounding, catalog questions, simulation, and ETL).
 - All three application images built. The frontend dependency audit reported zero findings after the Vite upgrade. The Cube dependency audit reports zero high or critical findings after applying scoped overrides for `basic-ftp`, `graphql-scalars`, and `tar`.
 - Cube runs on Node 22 for the patched `tar` dependency. The startup compatibility code gives Cube's GraphQL 15 schema builder a DateTime scalar backed by the patched scalar package. Recheck Cube's REST and GraphQL APIs when removing or updating the overrides.
 - The Compose smoke test initialized a fresh PostgreSQL 16 warehouse, verified a TLS connection for the read-only Cube account, and checked the fiscal-year template and executive brief with synthetic rows in two years. The gateway separately passed authentication and administrative route checks.

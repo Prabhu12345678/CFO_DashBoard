@@ -18,6 +18,7 @@ Welcome to the **Insurance CFO Dashboard** user and training manual. This guide 
    - [3.8 Policy Analysis & Drill-Through](#38-policy-analysis--drill-through)
    - [3.9 AI Financial Insights & Switchable LLM Engine](#39-ai-financial-insights--switchable-llm-engine)
    - [3.10 Universal Cube.js Drill-Down Modal](#310-universal-cubejs-drill-down-modal)
+   - [3.11 Enterprise Explorer](#311-enterprise-explorer)
 4. [Configuring Locally Deployed LLMs (Llama 3.2)](#4-configuring-locally-deployed-llms-llama-32)
 5. [Hands-On Training Exercises](#5-hands-on-training-exercises)
 
@@ -237,6 +238,17 @@ Every major view displays a color-coded **Confidence Badge**:
 - **Confidence & Grounding Badges:** `Confidence 100% (High)` and `Cube-Grounded`.
 - **Inspect Cube Query:** Expandable raw JSON showing the exact `measures`, `dimensions`, `filters`, `order`, and `limit` sent to `/cubejs-api/v1/load`.
 - **Policy-Level Ledger:** Full table of underlying policies (`Policy #`, `Customer`, `Business Line`, `Country`, `Period`, `Premium`, `Claims`, `Expenses`, `Net Income`, `Budget Var`, `Status`).
+
+---
+
+### 3.11 Enterprise Explorer
+
+**Purpose:** Deep enterprise warehouse exploration across all 38 Cube.js schema files, uniting the 13 revenue components, Prior-Year YoY comparisons, Budget build-up bridge, organizational slicers, and close/ETL governance.
+
+**Key Controls & Views:**
+- **Organizational & Dimensional Slicers:** Slice portfolio results by `Company`, `Business Unit`, `Legal Entity`, `Account Manager`, `Office`, `Segment`, `Specialty`, `Revenue Type`, `Business Type`, `Adjustment Type`, `Settlement Status`, `Close Period`, or `Business Line`, optionally filtered by fiscal year.
+- **13 Revenue Components & Prior-Year YoY:** Displays actual revenue, prior-year baseline, YoY dollar and `%` variance, and component-level breakdowns.
+- **Governance Tabs (`Close`, `Budget`, `Forecast`, `ETL`):** Inspect close-period status, budget/forecast versions and references, and ETL batch log health.
 
 ---
 

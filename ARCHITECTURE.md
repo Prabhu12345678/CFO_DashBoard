@@ -9,11 +9,12 @@ This document details the end-to-end architecture, data pipelines, Cube.js seman
 ```mermaid
 flowchart TB
     subgraph Client["Presentation Tier (Browser)"]
-        UI["React 18 + TypeScript + Recharts\n9 Analytical Views + DrillDownModal\n(:3000)"]
+        UI["React 18 + TypeScript + Recharts\n10 Analytical Views + DrillDownModal\n(:3000)"]
     end
 
     subgraph App["Application & AI Tier (FastAPI :8000)"]
         API["agent/api.py\nREST Endpoints & Validation"]
+        SVC["Five-Pillar Services\n(agent/services/: cube_agent_pipeline,\nast_guardrail, cube_query_grammar,\nlocked_schema_builder, rubric_rag_store,\nredis_metadata_store, semantic_ambiguity)"]
         SIM["SimulationEngine\n(agent/skills/simulation.py)"]
         VAR["VarianceDriversSkill\n(agent/skills/variance_drivers.py)"]
         GRD["Grounding & Confidence\n(agent/skills/grounding.py)"]
@@ -33,18 +34,22 @@ flowchart TB
         C_FCST["Forecast Cube"]
         C_VAR["Variance Cube"]
         C_BS["BalanceSheet Cube"]
-        C_DIMS["9 Conformed Dimension Cubes\n(Time, Policy, BusinessLine, Country,\nCustomer, Product, Channel, Reinsurance, Currency)"]
+        C_DIMS["32 Dimension Cubes + Views + EtlBatchLog\n(38 Schema Files Total)"]
     end
 
-    subgraph Storage["Data Warehouse & Daily ETL"]
+    subgraph Storage["Data Warehouse, Cache & Daily ETL"]
         PG[("PostgreSQL 16 DW\nfact_budget, fact_forecast,\nfact_variance, fact_balance_sheet,\ndim_* (:5432)")]
+        REDIS[("Redis Stack (:6379)\nCompact Metadata & Rubric RAG")]
         SCHED["APScheduler (scheduler/main.py)\n7 Daily UTC Jobs"]
     end
 
     UI -->|"HTTP /api/*"| API
+    API --> SVC
     API --> SIM
     API --> VAR
     API --> GRD
+    SVC --> REDIS
+    SVC --> CUBE_CLI
     SIM --> CUBE_CLI
     SIM --> GRD
     VAR --> CUBE_CLI
@@ -231,12 +236,17 @@ Given baseline totals aggregated from **100% of returned Cube.js rows** and 12 C
 
 | Endpoint | Method | Purpose & Cube Backing |
 | :--- | :--- | :--- |
+| `/livez` & `/readyz` | `GET` | Liveness and Cube.js readiness probes |
 | `/health` | `GET` | Health status, Cube.js `/readyz` check, active `ai_provider` & `ai_model` |
 | `/cubes` & `/cubes/{name}/metadata` | `GET` | Cube discovery and measure/dimension schemas from Cube.js `/meta` |
+| `/cubes/schema/compact` & `/metadata/sync` | `GET`/`POST` | Compact SQL-stripped Cube/View schema and Redis Stack metadata sync |
 | `/query` | `POST` | Direct Cube.js JSON query proxy |
 | `/query/template` & `/query/templates` | `POST`/`GET` | Executes 8 pre-built CFO templates (`executive_summary`, `variance_waterfall`, `top_customers_by_variance`, `geographic_variance`, `trend_analysis`, `policy_drill_through`, `variance_bridge_by_dimension`, `forecast_accuracy`) |
-| `/query/natural-language` | `POST` | Translates question via active LLM (or deterministic fallback), executes Cube.js query, verifies grounding, returns `answer`, `confidence`, `grounding_verified`, and `query` |
+| `/query/natural-language`, `/agent/query`, `/agent/query/locked` | `POST` | Translates question via active LLM / five-pillar pipeline (or deterministic fallback), executes Cube.js query, verifies grounding, returns `answer`, `confidence`, `grounding_verified`, and `query` |
+| `/agent/contracts` | `GET` | Explicit LLM role, guardrails, and input/output schema contracts |
+| `/rag/questions/suggest` & `/rag/search-words` | `GET` | Rubric RAG question suggestions and search-word combinations from Redis Stack |
 | `/simulate` | `POST` | Executes `SimulationEngine` against `Variance` + `BalanceSheet` cubes; returns `kpis`, `pnl_statement`, `balance_sheet_statement`, `timeseries`, `business_line_impact`, `recommended_actions` (`immediate`, `short_term`, `long_term`), `confidence`, `grounded_summary`, and `cube_queries` |
+| `/analysis/enterprise/overview` | `GET` | Enterprise Explorer overview: 13 revenue components, Prior-Year YoY, Budget build-up bridge, org slicer, and governance |
 | `/analysis/timeseries` | `GET` | Returns P&L (`Variance`) and Balance Sheet (`BalanceSheet`) trajectories at `daily`, `monthly`, `quarterly`, `half_yearly`, or `yearly` grain |
 | `/analysis/balance-sheet` | `GET` | Returns latest `BalanceSheet` snapshot, historical series, `identity_balanced`, and `confidence` |
 | `/analysis/drilldown` | `GET`/`POST` | Policy-level drill-down from `Variance` supporting filters (`business_line`, `country`, `customer`, `policy_number`, `status`, `fiscal_year`, `fiscal_quarter`, `fiscal_half_year`, `year_month`, `date_value`), returning rows, `reconciled_totals`, `confidence`, and `query` |

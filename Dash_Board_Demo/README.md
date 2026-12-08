@@ -14,7 +14,8 @@ Use the [production readiness assessment and deployment guide](docs/PRODUCTION_R
 flowchart LR
     UI["React Dashboard + Scenario Simulator\n(Vite :3000)"] -->|"/api/*"| API["FastAPI Agent API\n(:8000)"]
     API -->|"Simulation, Grounding,\nConfidence & Drill-Down"| API
-    API <-->|"JSON Queries\n/cubejs-api/v1/load"| CUBE["Cube.js Semantic Layer\n(4 Cubes, 9 Dims :4000)"]
+    API <-->|"Metadata Cache &\nRubric RAG"| REDIS["Redis Stack\n(RedisJSON + Search :6379)"]
+    API <-->|"JSON Queries\n/cubejs-api/v1/load"| CUBE["Cube.js Semantic Layer\n(38 Schema Files :4000)"]
     API <-->|"Switchable LLM\n(Ollama Llama 3.2 / OpenAI / Claude)"| LLM["LLM Inference\n(Local or Cloud)"]
     CUBE -->|"SQL Queries"| PG[("PostgreSQL DW\nStar Schema :5432")]
     SCHED["APScheduler Daily ETL\n(7 Jobs UTC)"] -->|"Load Daily Facts & Snapshots"| PG
@@ -33,8 +34,9 @@ For a complete screen-by-screen training guide with live screenshots, see **[USE
 | :--- | :--- | :--- | :--- |
 | **Frontend** | `cfo_frontend` | `3000` | React + TypeScript + Vite + Recharts CFO Dashboard & Quantum Scenario Simulator |
 | **Agent API** | `cfo_agent` | `8000` | FastAPI exposing Cube queries, simulation engine, grounded AI insights, drill-down & LLM switcher |
-| **Cube.js** | `cfo_cubejs` | `4000` | Open-source semantic layer (`Budget`, `Forecast`, `Variance`, `BalanceSheet` + 9 dimension cubes) |
+| **Cube.js** | `cfo_cubejs` | `4000` | Open-source semantic layer (`Budget`, `Forecast`, `Variance`, `BalanceSheet`, `Views`, `EtlBatchLog` + 32 dimension cubes) |
 | **PostgreSQL** | `cfo_postgres` | `5432` | Star-schema data warehouse (daily grain facts + point-in-time balance sheet snapshots) |
+| **Redis Stack** | `cfo_redis_stack` | `6379` | RedisJSON + RediSearch for compact Cube metadata cache & Rubric RAG question suggestions |
 | **Scheduler** | `cfo_scheduler` | — | APScheduler orchestrating 7 daily ETL, refresh, and AI analysis jobs |
 
 ---
@@ -158,7 +160,7 @@ docker compose exec scheduler python scheduler/main.py run-job <job_name>
 - **`Forecast.js`** (`fact_forecast`): Forecasted counterparts for all underwriting and full P&L measures and ratios.
 - **`Variance.js`** (`fact_variance`): Main analysis cube uniting Actual vs. Budget vs. Forecast across all P&L lines, Budget & Forecast dollar/`%` variances, 5-component Premium Variance Bridge (`priceVariance`, `volumeVariance`, `mixVariance`, `fxVariance`, `otherVariance`), gross/net insurance ratios, and forecast accuracy.
 - **`BalanceSheet.js`** (`fact_balance_sheet`): Point-in-time Assets (`cashAndEquivalents`, `investmentPortfolio`, `premiumsReceivable`, `reinsuranceRecoverables`, `deferredAcquisitionCosts`, `totalAssets`), Liabilities (`claimsReserves`, `unearnedPremiumReserves`, `reinsurancePayables`, `otherLiabilities`, `totalLiabilities`), `shareholdersEquity`, `requiredSolvencyCapital`, `solvencyRatio`, Budget/Forecast baselines, and snapshot flags (`isMonthEnd`, `isQuarterEnd`, `isHalfYearEnd`, `isYearEnd`, `isLatestSnapshot`).
-- **9 Dimension Cubes:** `BusinessLine.js`, `Country.js`, `Customer.js`, `Policy.js`, `Product.js`, `Channel.js`, `Reinsurance.js`, `Currency.js`, and `Time.js` (supporting **Day-by-Day**, **Monthly**, **Quarterly**, **Half-Yearly**, and **Yearly** hierarchies).
+- **32 Dimension Cubes, `Views.js` & `EtlBatchLog.js` (38 `.js` schema files total):** Includes `BusinessLine.js`, `Country.js`, `Customer.js`, `Policy.js`, `Product.js`, `Channel.js`, `Reinsurance.js`, `Currency.js`, `Time.js` (supporting **Day-by-Day**, **Monthly**, **Quarterly**, **Half-Yearly**, and **Yearly** hierarchies), plus enterprise/governance dimensions (`AccountManager.js`, `ActiveClose.js`, `Adjustment.js`, `AllocationDate.js`, `BudgetReference.js`, `BudgetVersion.js`, `BusinessType.js`, `BusinessUnit.js`, `ClosePeriod.js`, `Company.js`, `Entity.js`, `ForecastReference.js`, `ForecastVersion.js`, `Frequency.js`, `LossReason.js`, `MarketSpecialty.js`, `Office.js`, `ProductSpecialty.js`, `RevenueType.js`, `Segment.js`, `Settled.js`, `Specialty.js`, `VarianceReference.js`).
 
 ---
 
@@ -166,14 +168,21 @@ docker compose exec scheduler python scheduler/main.py run-job <job_name>
 
 | Endpoint | Method | Purpose |
 | :--- | :--- | :--- |
+| `/livez` / `/readyz` | `GET` | Liveness and Cube.js readiness probes |
 | `/health` | `GET` | Service health, Cube.js connectivity, active `ai_provider` & `ai_model` |
 | `/cubes` | `GET` | List all Cube.js cubes |
+| `/cubes/schema/compact` | `GET` | Compact SQL-stripped Cube/View schema (with optional top-K prompt filtering) |
 | `/cubes/{cube_name}/metadata` | `GET` | Retrieve cube measures and dimensions |
+| `/metadata/sync` | `POST` | Synchronize Cube.js metadata into Redis Stack cache |
 | `/query` | `POST` | Execute arbitrary Cube.js JSON query |
 | `/query/template` | `POST` | Execute named query template (`executive_summary`, `trend_analysis`, etc.) |
 | `/query/templates` | `GET` | List available templates |
 | `/query/natural-language` | `POST` | Translate NL question to Cube.js query and return grounded, verified answer |
+| `/agent/query` / `/agent/query/locked` | `POST` | Five-pillar Cube agent query endpoints (dev-gated `/locked` variant) |
+| `/agent/contracts` | `GET` | Return LLM role, guardrails, and input/output schema contracts |
+| `/rag/questions/suggest` / `/rag/search-words` | `GET` | Retrieve Rubric RAG question suggestions and indexed search-word combinations |
 | `/simulate` | `POST` | Run deterministic Claims, P&L & Balance Sheet scenario simulation + CFO Action Playbook |
+| `/analysis/enterprise/overview` | `GET` | Enterprise Explorer: 13 revenue components, Prior-Year YoY, Budget build-up bridge & governance |
 | `/analysis/timeseries` | `GET` | Granular P&L, Claims & Balance Sheet series (`daily`, `monthly`, `quarterly`, `half_yearly`, `yearly`) |
 | `/analysis/balance-sheet` | `GET` | Balance Sheet snapshot, trajectory & accounting identity verification |
 | `/analysis/drilldown` | `GET`/`POST` | Universal policy-level Cube.js drill-down with reconciled totals & query provenance |
@@ -190,7 +199,8 @@ docker compose exec scheduler python scheduler/main.py run-job <job_name>
 ## Dashboard Screens
 
 1. **Overview** — Executive KPIs, Business Line comparison, Variance Bridge, Top Drivers, Confidence badge, and Cube Drill-Down.
-2. **Scenario Simulator** — Futuristic glassmorphic cockpit with 6 presets, 5 time granularities, 12 parameter sliders, Claims/P&L/Balance Sheet impact, and **Immediate / Short-Term / Long-Term CFO Strategic Action Playbook**.
+2. **Enterprise Explorer** — 13 revenue components, Prior-Year YoY, Budget build-up bridge, organizational slicers (`Company`, `Business Unit`, `Legal Entity`, `Account Manager`, `Office`, `Segment`, `Specialty`, etc.), and Governance views (`Close`, `Budget`, `Forecast`, `ETL`).
+3. **Scenario Simulator** — Futuristic glassmorphic cockpit with 6 presets, 5 time granularities, 12 parameter sliders, Claims/P&L/Balance Sheet impact, and **Immediate / Short-Term / Long-Term CFO Strategic Action Playbook**.
 3. **P&L & Balance Sheet** — Full 11-line Insurance P&L statement, Balance Sheet & Solvency snapshot (`A = L + E` verified), and multi-granularity reserves trajectory.
 4. **Variance Analysis** — Business Line & Country variance charts and multi-dimension driver detail table.
 5. **Trends** — Portfolio and line-level trajectories switchable across `Day-by-Day`, `Monthly`, `Quarterly`, `Half-Yearly`, and `Yearly`.
@@ -222,7 +232,7 @@ docker compose exec scheduler python scheduler/main.py run-job <job_name>
 ## Testing & Verification
 
 ```powershell
-# Run backend unit & integration tests (25 tests covering grounding, simulation, ETL, LLM switching, and APIs)
+# Run backend unit & integration tests (101 tests in tests/; integration tests require running local stack)
 .\.venv\Scripts\python.exe -m pytest tests -v
 
 # Verify Cube.js JavaScript schema syntax
